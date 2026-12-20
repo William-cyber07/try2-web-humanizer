@@ -1,0 +1,1173 @@
+/* HumanizeAI styles, top to bottom:
+   tokens, base, buttons and fields, sign-in screen, app header, studio,
+   relay, final sheet, toast, motion. */
+
+/* ---------- Tokens ---------- */
+
+:root {
+  color-scheme: light dark;
+
+  /* Paper and ink */
+  --paper: #e9eeed;
+  --sheet: #fbfcfb;
+  --sheet-2: #f1f4f3;
+  --ink: #18202e;
+  --ink-2: #485467;
+  --ink-3: #66717f;
+  --line: rgba(24, 32, 46, 0.13);
+  --line-strong: rgba(24, 32, 46, 0.3);
+  --focus: #1b5fd6;
+  --danger: #b3261e;
+  --danger-ink: #8c1c15;
+
+  /* One pigment for each stop on the relay */
+  --de: #25507f; /* Prussian blue */
+  --zh: #1c7a5e; /* jade */
+  --hi: #e8a21a; /* saffron */
+  --hi-ink: #7d4b00; /* saffron dark enough to read as text */
+  --en: #4b5262; /* graphite */
+  --human: #c03a24; /* cinnabar, the colour of the seal */
+  --on-pigment: #ffffff;
+  --on-hi: #2a1a00;
+
+  --font-ui: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-text: "Literata Variable", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-zh: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-zh-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-hi: "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Mukta", serif;
+  --font-hi-ui: "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", "Mukta", sans-serif;
+
+  --radius-sheet: 20px;
+  --radius-ctl: 10px;
+  --shadow-sheet: 0 1px 0 rgba(24, 32, 46, 0.05), 0 18px 44px -26px rgba(24, 32, 46, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0e131a;
+    --sheet: #171e28;
+    --sheet-2: #1d2530;
+    --ink: #e8edf2;
+    --ink-2: #aab5c3;
+    --ink-3: #8996a6;
+    --line: rgba(232, 237, 242, 0.13);
+    --line-strong: rgba(232, 237, 242, 0.3);
+    --focus: #8fb8ff;
+    --danger: #ff8f85;
+    --danger-ink: #ffb3ab;
+
+    --de: #79a9e0;
+    --zh: #4fc6a0;
+    --hi: #f2b743;
+    --hi-ink: #f2b743;
+    --en: #a9b2c1;
+    --human: #f0715a;
+    --on-pigment: #0e131a;
+    --on-hi: #2a1a00;
+
+    --shadow-sheet: 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 44px -26px rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* An element that sets data-tone picks up that stop's pigment. */
+[data-tone="start"],
+[data-tone="en"] {
+  --tone: var(--en);
+  --tone-text: var(--en);
+  --on-tone: var(--on-pigment);
+}
+[data-tone="de"] {
+  --tone: var(--de);
+  --tone-text: var(--de);
+  --on-tone: var(--on-pigment);
+}
+[data-tone="zh"] {
+  --tone: var(--zh);
+  --tone-text: var(--zh);
+  --on-tone: var(--on-pigment);
+}
+[data-tone="hi"] {
+  --tone: var(--hi);
+  --tone-text: var(--hi-ink);
+  --on-tone: var(--on-hi);
+}
+[data-tone="human"] {
+  --tone: var(--human);
+  --tone-text: var(--human);
+  --on-tone: var(--on-pigment);
+}
+
+/* The colour each stop's rail fades into on its way to the next stop */
+.hop[data-tone="start"] { --next: var(--de); }
+.hop[data-tone="de"] { --next: var(--zh); }
+.hop[data-tone="zh"] { --next: var(--hi); }
+.hop[data-tone="hi"] { --next: var(--human); }
+.station[data-tone="de"] { --next: var(--zh); }
+.station[data-tone="zh"] { --next: var(--hi); }
+.station[data-tone="hi"] { --next: var(--en); }
+.station[data-tone="en"] { --next: var(--human); }
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--sheet-2);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sheet {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
+}
+
+/* ---------- Buttons and fields ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-ctl);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 86%, var(--paper));
+}
+
+.btn-stop {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn-stop:hover {
+  background: var(--sheet-2);
+}
+
+.btn-block {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.btn-text {
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.btn-text:hover:not(:disabled) {
+  text-decoration-color: currentColor;
+}
+
+.btn-text:disabled {
+  color: var(--ink-3);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: -6px -8px -6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.icon-btn:hover {
+  background: var(--sheet-2);
+  color: var(--ink);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.field label {
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--sheet-2);
+  color: var(--ink);
+}
+
+.msg {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.msg-error {
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  background: color-mix(in srgb, var(--danger) 9%, var(--sheet));
+  color: var(--danger-ink);
+}
+
+/* The error code under a message, so a problem with the project's setup can be looked up. */
+.msg-code {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--sheet);
+}
+
+.msg-info {
+  border-color: color-mix(in srgb, var(--zh) 35%, transparent);
+  background: color-mix(in srgb, var(--zh) 9%, var(--sheet));
+  color: var(--ink);
+}
+
+/* ---------- Loading and setup screens ---------- */
+
+.splash {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  /* Waits a moment, so a fast sign-in check never flashes this screen. */
+  animation: fade-in 0.3s 0.35s both;
+}
+
+.setup {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.setup-card {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 520px);
+  padding: 32px;
+}
+
+.setup-card h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.setup-card ul {
+  display: grid;
+  gap: 6px;
+}
+
+/* ---------- Sign-in screen ---------- */
+
+.auth {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+.auth-art {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 28px clamp(24px, 6vw, 96px) 56px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.art-body {
+  display: grid;
+  gap: 32px;
+  margin-block: auto;
+}
+
+.art-copy {
+  max-width: 26rem;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  text-wrap: pretty;
+}
+
+/* The word "human" travels the same route your text will. */
+.hops {
+  display: grid;
+}
+
+.hop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: clamp(4.25rem, 2.6rem + 4.6vw, 6.25rem);
+  animation: hop-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.hop:nth-child(2) { animation-delay: 0.18s; }
+.hop:nth-child(3) { animation-delay: 0.36s; }
+.hop:nth-child(4) { animation-delay: 0.54s; }
+.hop:nth-child(5) { animation-delay: 0.72s; }
+
+.hop-dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.hop::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: calc(50% + 12px);
+  width: 2px;
+  height: calc(100% - 24px);
+  border-radius: 2px;
+  background: linear-gradient(to bottom, var(--tone), var(--next, var(--tone)));
+}
+
+.hop:last-child::before {
+  display: none;
+}
+
+.hop-word {
+  color: var(--tone-text);
+  font-size: clamp(2.75rem, 1.5rem + 4.4vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.hop-word:lang(zh) {
+  font-family: var(--font-zh-ui), var(--font-ui);
+  letter-spacing: 0;
+}
+
+.hop-word:lang(hi) {
+  font-family: var(--font-hi-ui), var(--font-ui);
+  letter-spacing: 0;
+}
+
+.auth-side {
+  display: grid;
+  place-items: center;
+  padding: 32px 24px;
+}
+
+.auth-card {
+  width: min(100%, 440px);
+  padding: 32px;
+}
+
+.auth-card h1 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.auth-sub {
+  margin-top: 6px;
+  color: var(--ink-2);
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 20px 0 6px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sheet-2);
+}
+
+.seg button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px rgba(24, 32, 46, 0.18),
+    0 0 0 1px var(--line);
+}
+
+.forgot {
+  display: block;
+  margin: 14px auto 0;
+}
+
+/* ---------- App header ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 24px 0;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.who-name {
+  min-width: 0;
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who .btn-text {
+  flex: none;
+  white-space: nowrap;
+}
+
+.main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 24px 72px;
+}
+
+.intro {
+  max-width: 46rem;
+  margin: 20px 0 28px;
+}
+
+.intro h1 {
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.intro p {
+  max-width: 40rem;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  text-wrap: pretty;
+}
+
+/* ---------- Studio ---------- */
+
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.input-sheet {
+  display: grid;
+  gap: 14px;
+  padding: 22px 22px 18px;
+}
+
+@media (min-width: 881px) and (min-height: 720px) {
+  .input-sheet {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+.input-label {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.source {
+  display: block;
+  width: 100%;
+  min-height: clamp(180px, 36vh, 340px);
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--sheet-2);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  resize: vertical;
+}
+
+.source::placeholder {
+  color: var(--ink-3);
+}
+
+.input-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-meta .over {
+  color: var(--danger-ink);
+  font-weight: 650;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.status {
+  min-height: 1.5rem;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.status.hint {
+  color: var(--ink-2);
+}
+
+.input-sheet .msg {
+  margin-top: 0;
+}
+
+/* ---------- Relay ---------- */
+
+.relay {
+  min-width: 0;
+}
+
+.stations {
+  display: grid;
+  gap: 14px;
+}
+
+.station {
+  position: relative;
+  padding-left: 52px;
+  scroll-margin-block: 24px;
+}
+
+/* The rail between stops: dashed until the stop above it is done, then filled with its colour. */
+.station::before,
+.station::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 46px;
+  bottom: -14px;
+  width: 2px;
+  border-radius: 2px;
+}
+
+.station::before {
+  background: repeating-linear-gradient(to bottom, var(--line-strong) 0 5px, transparent 5px 10px);
+}
+
+.station::after {
+  background: linear-gradient(to bottom, var(--tone), var(--next, var(--tone)));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.6s ease;
+}
+
+.station[data-status="done"]::after {
+  transform: scaleY(1);
+}
+
+.station:last-child::before,
+.station:last-child::after {
+  display: none;
+}
+
+.dot {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.station[data-status="active"] .dot,
+.station[data-status="done"] .dot {
+  border-color: var(--tone);
+  background: var(--tone);
+  color: var(--on-tone);
+}
+
+.station[data-status="active"] .dot {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 25%, transparent);
+  animation: ring 1.6s ease-out infinite;
+}
+
+.station[data-status="error"] .dot {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--paper);
+}
+
+.station-card {
+  min-width: 0;
+  padding: 12px 16px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.station[data-status="active"] .station-card,
+.station[data-status="done"] .station-card,
+.station[data-status="error"] .station-card {
+  border-style: solid;
+  background: var(--sheet);
+}
+
+.station[data-status="done"] .station-card {
+  border-color: var(--line);
+}
+
+.station[data-status="active"] .station-card {
+  border-color: color-mix(in srgb, var(--tone) 55%, var(--line));
+}
+
+.station[data-status="error"] .station-card {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+}
+
+.station-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+}
+
+.station-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  min-width: 0;
+}
+
+.station-name {
+  color: var(--tone-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+.station-name:lang(zh) {
+  font-family: var(--font-zh-ui), var(--font-ui);
+}
+
+.station-name:lang(hi) {
+  font-family: var(--font-hi-ui), var(--font-ui);
+}
+
+.station[data-status="idle"] .station-name {
+  color: var(--ink-2);
+}
+
+.station-route {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.station[data-status="idle"] .station-route {
+  color: var(--ink-3);
+}
+
+.station-meta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.station[data-status="active"] .station-meta {
+  color: var(--tone-text);
+  font-weight: 650;
+}
+
+.station-note {
+  margin-top: 8px;
+  color: var(--danger-ink);
+  font-size: 0.9375rem;
+}
+
+.stage-text {
+  margin-top: 10px;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.stage-text:lang(zh) {
+  font-family: var(--font-zh), var(--font-text);
+  line-height: 1.85;
+}
+
+.stage-text:lang(hi) {
+  font-family: var(--font-hi), var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.9;
+}
+
+/* The short preview runs the paragraphs together, so the "..." always ends a line of text. */
+.stage-text.clamped {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+}
+
+.show-all {
+  margin-top: 4px;
+}
+
+/* Bars that stand in for the text while a step is working */
+.skeleton {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.skeleton span {
+  position: relative;
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+.skeleton span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tone) 24%, transparent), transparent);
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton span:nth-child(1) { width: 94%; }
+.skeleton span:nth-child(2) { width: 100%; }
+.skeleton span:nth-child(3) { width: 62%; }
+
+/* ---------- Final sheet ---------- */
+
+.final-sheet {
+  position: relative;
+  padding: 12px 16px 20px;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    border-radius 0.3s ease;
+}
+
+/* Until the text arrives, the final sheet looks like the other waiting stops. */
+.station-final[data-status="idle"] .final-sheet {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.station-final[data-status="done"] .station-head {
+  padding-right: 84px;
+}
+
+.final-empty {
+  margin-top: 10px;
+  color: var(--ink-3);
+}
+
+.final-text {
+  max-width: 62ch;
+  margin-top: 14px;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  font-family: var(--font-text);
+  font-size: 1.1875rem;
+  line-height: 1.7;
+}
+
+.final-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 20px;
+}
+
+.final-meta {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+/* The one loud thing on the page: a red ink stamp that lands on the finished text. */
+.seal {
+  position: absolute;
+  top: -14px;
+  right: 18px;
+  width: 66px;
+  height: 66px;
+  color: var(--human);
+  opacity: 0.94;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transform: rotate(-9deg);
+  animation: stamp 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+@media (prefers-color-scheme: dark) {
+  .seal {
+    mix-blend-mode: normal;
+  }
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.toast[data-show="true"] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 880px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .auth {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .auth-art {
+    gap: 20px;
+    padding: 20px 24px 8px;
+  }
+
+  .art-body {
+    gap: 16px;
+    margin-block: 0;
+  }
+
+  .art-copy {
+    font-size: 0.9375rem;
+  }
+
+  /* On a narrow screen the route runs left to right instead of top to bottom. */
+  .hops {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .hop {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .hop::before {
+    left: 21px;
+    top: 8px;
+    width: calc(100% - 18px);
+    height: 2px;
+    background: linear-gradient(to right, var(--tone), var(--next, var(--tone)));
+  }
+
+  /* Sized so the widest word, "Mensch", fits its column. */
+  .hop-word {
+    font-size: clamp(0.875rem, calc((100vw - 72px) / 18.5), 2rem);
+    white-space: nowrap;
+  }
+
+  .auth-side {
+    align-items: start;
+    padding: 12px 16px 40px;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    padding: 14px 16px 0;
+  }
+
+  .who-name {
+    max-width: 12ch;
+  }
+
+  .main {
+    padding: 4px 16px 64px;
+  }
+
+  .input-sheet {
+    padding: 18px;
+  }
+
+  .auth-card {
+    padding: 24px 20px;
+  }
+
+  .final-text {
+    font-size: 1.125rem;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 50%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--tone) 0%, transparent);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-16deg) scale(1.9);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(0.93);
+  }
+  75% {
+    transform: rotate(-9.5deg) scale(1.03);
+  }
+  100% {
+    opacity: 0.94;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+
+@keyframes hop-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Nothing moves for people who ask their device for less motion. Animations are
+   switched off, so everything simply sits in its final state: the stamp is just there,
+   without the thud. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

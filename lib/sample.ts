@@ -1,0 +1,3 @@
+// The "Try an example" text: a typical stiff, machine-sounding paragraph.
+export const SAMPLE_TEXT =
+  "In today's rapidly evolving digital landscape, it is crucial to leverage robust, cutting-edge tools that foster collaboration. Furthermore, organizations must delve into the multifaceted challenges of remote work and embrace a holistic approach to productivity.\n\nMoreover, comprehensive training is pivotal in ensuring that every team member can navigate this paradigm shift with confidence. In conclusion, those who embark on this journey will undoubtedly reap the benefits of a more streamlined and resilient workplace.";
